@@ -1,0 +1,106 @@
+{% extends "catalog/base.html" %}
+
+{# Заголовок вкладки браузера: название заведения #}
+{% block title %}{{ restaurant.name }} — ДніпроEats{% endblock %}
+
+{% block content %}
+
+    {# «Хлебные крошки»: компонент Breadcrumb из Bootstrap #}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{% url 'catalog:restaurant_list' %}">Каталог</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">{{ restaurant.name }}</li>
+        </ol>
+    </nav>
+
+    {# Заголовок: название, категория, кухня, адрес #}
+    <h1 class="page-title mb-2">{{ restaurant.name }}</h1>
+    <div class="mb-2">
+        <span class="tag tag-accent">{{ restaurant.category }}</span>
+        <span class="tag tag-neutral">{{ restaurant.cuisine }}</span>
+    </div>
+    <p class="restaurant-card-address mb-3">Адреса: {{ restaurant.address }}</p>
+
+    {# Кнопки «Редагувати» и «Видалити» #}
+    <div class="d-flex gap-2 mb-4">
+        <a href="{% url 'catalog:restaurant_edit' restaurant.pk %}" class="btn-soft">Редагувати</a>
+        <a href="{% url 'catalog:restaurant_delete' restaurant.pk %}" class="btn-soft btn-soft-danger">Видалити</a>
+    </div>
+
+    {# ===== Верхний блок: слева фото, справа информация ===== #}
+    <div class="row g-4 mb-5">
+
+        {# ЛЕВАЯ КОЛОНКА: фото заведения #}
+        <div class="col-lg-7">
+            <div class="hero-photo">
+                {% if restaurant.main_image %}
+                    <img src="{{ restaurant.main_image.url }}" alt="{{ restaurant.name }}">
+                {% else %}
+                    <div class="hero-photo-placeholder">Фото відсутнє</div>
+                {% endif %}
+            </div>
+        </div>
+
+        {# ПРАВАЯ КОЛОНКА: карточка с информацией #}
+        <div class="col-lg-5">
+            <aside class="info-card">
+                <h2 class="h5 mb-3">Інформація</h2>
+
+                <div class="info-row">
+                    <span class="info-label">Адреса</span>
+                    <span class="info-value">{{ restaurant.address }}</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Телефон</span>
+                    {% if restaurant.phone %}
+                        <a href="tel:{{ restaurant.phone }}" class="info-value">{{ restaurant.phone }}</a>
+                    {% else %}
+                        <span class="info-value text-muted">Не вказано</span>
+                    {% endif %}
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Середній чек</span>
+                    {% if restaurant.average_check %}
+                        <span class="info-value">{{ restaurant.average_check }} грн</span>
+                    {% else %}
+                        <span class="info-value text-muted">Не вказано</span>
+                    {% endif %}
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Графік роботи</span>
+                    {% if restaurant.opening_hours %}
+                        <span class="info-value">{{ restaurant.opening_hours }}</span>
+                    {% else %}
+                        <span class="info-value text-muted">Не вказано</span>
+                    {% endif %}
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Категорія</span>
+                    <span class="info-value">{{ restaurant.category }}</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Тип кухні</span>
+                    <span class="info-value">{{ restaurant.cuisine }}</span>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    {# ===== Нижний блок: «Про заклад» на всю ширину ===== #}
+    <section>
+        <h2 class="h4 mb-3">Про заклад</h2>
+        {# linebreaks превращает переносы строк в абзацы #}
+        <div class="detail-description">{{ restaurant.description|linebreaks }}</div>
+    </section>
+
+    <a href="{% url 'catalog:restaurant_list' %}" class="btn btn-accent mt-4">
+        ← Назад до каталогу
+    </a>
+{% endblock %}

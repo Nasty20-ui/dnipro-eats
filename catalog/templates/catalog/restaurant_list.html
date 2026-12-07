@@ -1,0 +1,129 @@
+{# Эта страница вставляется в общий каркас base.html #}
+{% extends "catalog/base.html" %}
+
+{% block content %}
+    <h1 class="page-title mb-4">Ресторани та кафе Дніпра</h1>
+
+    {# ===== Панель поиска, фильтров и сортировки (метод GET: параметры идут в адрес) ===== #}
+    <form method="get" class="filter-bar mb-4">
+        <div class="row g-2 align-items-center">
+            {# Строка поиска с кнопкой #}
+            <div class="col-12 col-lg-4">
+                <div class="input-group">
+                    {{ form.q }}
+                    <button class="btn btn-accent" type="submit">Шукати</button>
+                </div>
+            </div>
+            <div class="col-6 col-lg-2">{{ form.category }}</div>
+            <div class="col-6 col-lg-2">{{ form.cuisine }}</div>
+            <div class="col-8 col-lg-3">{{ form.sort }}</div>
+            {# Кнопка сброса показывается, только если что-то выбрано #}
+            <div class="col-4 col-lg-1 text-end">
+                {% if filters_active %}
+                    <a href="{% url 'catalog:restaurant_list' %}" class="reset-link">Скинути</a>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+
+    <p class="text-muted mb-3">Знайдено закладів: {{ total }}</p>
+
+    {# Сетка Bootstrap: 1 карточка в ряд на телефоне, 2 на планшете, 3 на компьютере #}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+
+        {# Цикл по заведениям ТЕКУЩЕЙ страницы (page_obj) #}
+        {% for restaurant in page_obj %}
+            <div class="col">
+                <article class="card restaurant-card h-100">
+
+                    {% if restaurant.main_image %}
+                        <img src="{{ restaurant.main_image.url }}"
+                             class="card-img-top restaurant-card-img"
+                             alt="{{ restaurant.name }}">
+                    {% else %}
+                        <div class="restaurant-card-img restaurant-card-placeholder">
+                            Фото відсутнє
+                        </div>
+                    {% endif %}
+
+                    <div class="card-body p-4">
+                        {# Название: ссылка на страницу заведения (stretched-link = вся карточка) #}
+                        <h2 class="h5 card-title mb-2">
+                            <a href="{% url 'catalog:restaurant_detail' restaurant.pk %}"
+                               class="stretched-link text-reset text-decoration-none">
+                                {{ restaurant.name }}
+                            </a>
+                        </h2>
+
+                        <div class="mb-3">
+                            <span class="tag tag-accent">{{ restaurant.category }}</span>
+                            <span class="tag tag-neutral">{{ restaurant.cuisine }}</span>
+                        </div>
+
+                        <p class="restaurant-card-address mb-2">{{ restaurant.address }}</p>
+
+                        <p class="card-text restaurant-card-text mb-0">
+                            {{ restaurant.short_description }}
+                        </p>
+
+                        {# Кнопки «Редагувати» и «Видалити» #}
+                        <div class="card-actions">
+                            <a href="{% url 'catalog:restaurant_edit' restaurant.pk %}" class="btn-soft">Редагувати</a>
+                            <a href="{% url 'catalog:restaurant_delete' restaurant.pk %}" class="btn-soft btn-soft-danger">Видалити</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+        {# Если ничего не найдено, показываем сообщение и ссылку на сброс #}
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-light border rounded-4">
+                    За вашим запитом нічого не знайдено.
+                    {% if filters_active %}
+                        <a href="{% url 'catalog:restaurant_list' %}">Скинути фільтри</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {# ===== Пагинация: показываем, только если страниц больше одной ===== #}
+    {% if page_obj.has_other_pages %}
+        <nav aria-label="Сторінки каталогу" class="mt-5">
+            <ul class="pagination justify-content-center">
+
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">‹</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">‹</span></li>
+                {% endif %}
+
+                {% for p in page_range %}
+                    {% if p == ellipsis %}
+                        <li class="page-item disabled"><span class="page-link">…</span></li>
+                    {% elif p == page_obj.number %}
+                        <li class="page-item active"><span class="page-link">{{ p }}</span></li>
+                    {% else %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ p }}">{{ p }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">›</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">›</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% endblock %}

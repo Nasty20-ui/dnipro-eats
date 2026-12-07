@@ -1,0 +1,20 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Видалення закладу — ДніпроEats{% endblock %}
+
+{% block content %}
+    <div class="form-card text-center">
+        <h1 class="h4 mb-3">Видалити заклад?</h1>
+        <p class="mb-4">
+            Ви впевнені, що хочете видалити «<strong>{{ object.name }}</strong>»?
+            Цю дію неможливо скасувати.
+        </p>
+
+        {# Удаление выполняется только POST-запросом (после нажатия кнопки) #}
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger rounded-pill px-4">Так, видалити</button>
+            <a href="{% url 'catalog:restaurant_detail' object.pk %}" class="btn btn-light rounded-pill px-4">Скасувати</a>
+        </form>
+    </div>
+{% endblock %}

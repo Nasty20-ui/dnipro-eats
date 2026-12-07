@@ -1,0 +1,9 @@
+.venv/
+.idea/
+__pycache__/
+*.pyc
+.DS_Store
+media/
+db.sqlite3
+staticfiles/
+config/local_settings.py

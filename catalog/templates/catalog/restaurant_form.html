@@ -1,0 +1,56 @@
+{% extends "catalog/base.html" %}
+
+{# object есть только при редактировании (при добавлении его нет) #}
+{% block title %}{% if object %}Редагування закладу{% else %}Новий заклад{% endif %} — ДніпроEats{% endblock %}
+
+{% block content %}
+    <div class="form-card">
+        <h1 class="h3 mb-4">
+            {% if object %}Редагування: {{ object.name }}{% else %}Новий заклад{% endif %}
+        </h1>
+
+        {# enctype нужен, чтобы можно было загружать фото #}
+        <form method="post" enctype="multipart/form-data">
+            {# Защита от подделки запросов (обязательно в каждой форме) #}
+            {% csrf_token %}
+
+            {# Общие ошибки формы, если есть #}
+            {% for error in form.non_field_errors %}
+                <div class="alert alert-danger rounded-4">{{ error }}</div>
+            {% endfor %}
+
+            {# Цикл по всем полям формы #}
+            {% for field in form %}
+                <div class="mb-3">
+                    {% if field.name == "is_published" %}
+                        {# Галочка: подпись справа от неё #}
+                        <div class="form-check">
+                            {{ field }}
+                            <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        </div>
+                    {% else %}
+                        <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                    {% endif %}
+
+                    {# Подсказка под полем #}
+                    {% if field.help_text %}
+                        <div class="form-text">{{ field.help_text }}</div>
+                    {% endif %}
+
+                    {# Ошибки именно этого поля #}
+                    {% for error in field.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-accent">Зберегти</button>
+                {# «Скасувати» возвращает на страницу заведения или в каталог #}
+                <a class="btn btn-light rounded-pill px-4"
+                   href="{% if object %}{% url 'catalog:restaurant_detail' object.pk %}{% else %}{% url 'catalog:restaurant_list' %}{% endif %}">Скасувати</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}
